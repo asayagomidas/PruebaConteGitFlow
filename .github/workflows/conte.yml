@@ -1,0 +1,70 @@
+name: conte
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+      - feature/**
+      - feat/**
+      - bugfix/**
+      - fix/**
+      - release/**
+      - hotfix/**
+      - chore/**
+  pull_request:
+    branches:
+      - main
+      - develop
+      - feature/**
+      - feat/**
+      - bugfix/**
+      - fix/**
+      - release/**
+      - hotfix/**
+      - chore/**
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate repository
+        shell: bash
+        run: |
+          set -euo pipefail
+          bash ./bin/conte status
+          bash ./bin/conte doctor
+          bash ./bin/conte release preview
+          if [[ -f tests/run.sh ]]; then
+            bash tests/run.sh
+          else
+            echo "No tests detected"
+          fi
+
+  release:
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name == 'push' && github.ref_name == 'develop'
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Release
+        shell: bash
+        env:
+          CI_RELEASE_BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          CI_RELEASE_BRANCH="${CI_RELEASE_BRANCH#refs/heads/}"
+          git fetch --tags
+          git config user.name "conte-bot"
+          git config user.email "conte-bot@example.invalid"
+          bash ./bin/conte release create
+          version="$(bash ./bin/conte config get version.current)"
+          git push origin "HEAD:${CI_RELEASE_BRANCH}"
+          git push origin "v${version}"
