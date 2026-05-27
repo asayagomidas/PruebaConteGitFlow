@@ -1,0 +1,34 @@
+{
+  "version": "0.1.0",
+  "workflow": "gitflow",
+  "git": {
+    "mainBranch": "main"
+    ,"developBranch": "develop"
+    ,"mapping": {
+      "main": "main"
+      ,"develop": "develop"
+    }
+  },
+  "commit": {
+    "scopeRequired": true,
+    "scopePattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+  },
+  "breakingChange": {
+    "mode": "manual-command",
+    "nextBump": null
+  },
+  "hooks": {
+    "enabled": true,
+    "path": ".conte/hooks"
+    ,"installed": [
+      "commit-msg",
+      "pre-push",
+      "prepare-commit-msg",
+      "pre-commit"
+    ]
+  },
+  "release": {
+    "tagPrefix": "v",
+    "changelogFile": "CHANGELOG.md"
+  }
+}
